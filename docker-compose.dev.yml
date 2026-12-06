@@ -1,0 +1,14 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    ports:
+      - "5173:5173"            # хост:контейнер
+    volumes:
+      - .:/app                 # bind-mount кода, чтобы HMR видел правки без пересборки образа
+      - /app/node_modules      # анонимный том, чтобы не затирать node_modules
+    environment:
+      # флаг читается в vite.config через server.watch
+      - CHOKIDAR_USEPOLLING=true
