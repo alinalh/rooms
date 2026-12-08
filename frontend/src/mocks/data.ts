@@ -8,5 +8,6 @@ export const roomsPayload: RoomsResponseDto = {
     { id: "202", code: "202", name: "Семинарская", capacity: 25, equipment: ["board","wifi"], status: "maintenance" },
   ],
   page: 1,
-  total: 156,
+  pageSize: 20,
+  total: 4,
 };

@@ -67,4 +67,4 @@ jobs:
         with:
           name: playwright-report-stack
           path: frontend/playwright-report/
-          retention-days: 7
+          retention-days: 7git add .github/workflows/stack-e2e.yml
