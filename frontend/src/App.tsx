@@ -3,6 +3,7 @@ import { Container, Box } from "@mui/material";
 import { Header } from '@/components/Header';
 import { RoomsTable } from '@/components/RoomsTable';
 import { BookingsPage } from '@/pages/BookingsPage';
+import { SettingsPage } from '@/pages/SettingsPage';
 
 import './App.css'
 
@@ -34,6 +35,7 @@ function App() {
             />
           )}
           {active === "bookings" && <BookingsPage initialRoomId={bookRoomId} />}
+          {active === "settings" && <SettingsPage />}
         </Box>
       </Container>
     </>
