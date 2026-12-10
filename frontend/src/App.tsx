@@ -5,7 +5,6 @@ import { RoomsTable } from '@/components/RoomsTable';
 import { BookingsPage } from '@/pages/BookingsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 
-import './App.css'
 
 function App() {
   const [active, setActive] = useState("catalog");
