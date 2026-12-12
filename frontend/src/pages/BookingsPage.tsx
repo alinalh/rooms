@@ -6,7 +6,7 @@ import { BookingForm } from "@/components/BookingForm";
 import { BookingsList } from "@/components/BookingsList";
 
 interface Props {
-  /** Аудитория, которую нужно выбрать в форме заранее */
+  // Аудитория, которую нужно выбрать в форме заранее 
   initialRoomId?: string | undefined;
 }
 

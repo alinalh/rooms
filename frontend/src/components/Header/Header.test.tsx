@@ -1,52 +1,56 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { ThemeModeProvider } from '@/theme'
 import { AuthProvider } from '@/context/auth'
+import { SESSION_KEY } from '@/auth/session'
 import { Header } from './Header'
 
-function renderHeader(activeNavId = 'catalog') {
-  const onNavigate = vi.fn()
-  render(
-    <AuthProvider>
-      <Header activeNavId={activeNavId} onNavigate={onNavigate} />
-    </AuthProvider>
+function renderHeader(path = '/catalog') {
+  localStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      token: 'mock.u-demo.test',
+      user: { id: 'u-demo', name: 'Мария Петрова', email: 'demo@rooms.local' },
+    }),
   )
-  return { onNavigate }
+
+  return render(
+    <ThemeModeProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <Header />
+        </AuthProvider>
+      </MemoryRouter>
+    </ThemeModeProvider>,
+  )
 }
 
 describe('Header', () => {
-  it('отмечает активную вкладку через aria-current', () => {
-    renderHeader('bookings')
+  it('подсвечивает активный раздел через aria-current', async () => {
+    renderHeader('/catalog')
 
-    const nav = screen.getByRole('navigation', { name: 'Основная навигация' })
-    const tabs = within(nav).getAllByRole('button')
-
-    expect(tabs).toHaveLength(3)
-    expect(within(nav).getByRole('button', { name: 'Управление бронированием' }))
-      .toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('button', { name: 'Настройки' }))
-      .not.toHaveAttribute('aria-current')
+    const nav = await screen.findByRole('navigation', { name: 'Основная навигация' })
+    expect(within(nav).getByRole('link', { name: 'Каталог' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(nav).getByRole('link', { name: 'Брони' })).not.toHaveAttribute('aria-current')
   })
 
-  it('передаёт id вкладки в onNavigate', async () => {
+  it('показывает инициалы вошедшего пользователя', async () => {
+    renderHeader()
+
+    expect(await screen.findByLabelText('Меню пользователя')).toHaveTextContent('МП')
+  })
+
+  it('переключает светлую и тёмную темы', async () => {
     const user = userEvent.setup()
-    const { onNavigate } = renderHeader()
-
-    await user.click(screen.getByRole('button', { name: 'Настройки' }))
-
-    expect(onNavigate).toHaveBeenCalledWith('settings')
-  })
-
-  it('показывает NN для гостя', () => {
     renderHeader()
 
-    expect(screen.getByTitle('Гость')).toHaveTextContent('NN')
-  })
+    await user.click(screen.getByRole('button', { name: 'Включить тёмную тему' }))
 
-  it('берёт пользователя из localStorage и показывает инициалы', async () => {
-    localStorage.setItem('rb:user', JSON.stringify({ name: 'Мария Петрова' }))
-    renderHeader()
-
-    expect(await screen.findByTitle('Мария Петрова')).toHaveTextContent('МП')
+    expect(screen.getByRole('button', { name: 'Включить светлую тему' })).toBeInTheDocument()
   })
 })

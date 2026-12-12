@@ -1,55 +1,111 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import {
+  fetchMe,
+  login as loginRequest,
+  register as registerRequest,
+  updateMe,
+  type AuthUser,
+  type LoginInput,
+  type ProfileInput,
+  type RegisterInput,
+} from '@/api/authApi'
+import {
+  clearSession,
+  readSession,
+  writeSession,
+  type StoredSession,
+} from '@/auth/session'
 
-export interface UserBrief { id?: string; name?: string; avatarUrl?: string; }
 export interface AuthContextValue {
-  user: UserBrief | null;
-  isAuthenticated: boolean;
-  loading: boolean;
-  signIn(profile: UserBrief): void | Promise<void>;
-  signOut(): void | Promise<void>;
-  update(patch: Partial<UserBrief>): void;
+  user: AuthUser | null
+  isAuthenticated: boolean
+  login(input: LoginInput): Promise<void>
+  register(input: RegisterInput): Promise<void>
+  logout(): void
+  /** Обновляет профиль на сервере (моках) и в текущей сессии. */
+  updateProfile(input: ProfileInput): Promise<void>
+  /** Локальное обновление без запроса — временно нужно старой странице настроек. */
+  update(patch: Partial<AuthUser>): void
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
-const STORAGE_KEY = "rb:user";
+const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserBrief | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Сессию читаем синхронно, чтобы шапка не мигала «гостем» при перезагрузке
+  const [session, setSession] = useState<StoredSession | null>(readSession)
 
+  const hasSession = session !== null
+
+  // Проверяем сохранённый токен: если он протух, пользователь увидит экран входа
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setUser(JSON.parse(raw));
-    } catch {
-      // Испорченный JSON не должен ронять приложение
-      localStorage.removeItem(STORAGE_KEY);
-    } finally {
-      setLoading(false);
+    if (!hasSession) return
+
+    let cancelled = false
+    fetchMe()
+      .then((user) => {
+        if (!cancelled) setSession((prev) => (prev ? { ...prev, user } : prev))
+      })
+      .catch(() => {
+        if (!cancelled) setSession(null)
+      })
+
+    return () => {
+      cancelled = true
     }
-  }, []);
+  }, [hasSession])
 
   useEffect(() => {
-    if (loading) return;
-    if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    else localStorage.removeItem(STORAGE_KEY);
-  }, [user, loading]);
+    if (session) writeSession(session)
+    else clearSession()
+  }, [session])
 
-  // useCallback сохраняет ссылки между рендерами — без него useMemo ниже пересоздавался бы впустую
-  const signIn = useCallback((profile: UserBrief) => setUser(profile), []);
-  const signOut = useCallback(() => setUser(null), []);
-  const update = useCallback((p: Partial<UserBrief>) => setUser((u) => ({ ...(u ?? {}), ...p })), []);
+  const login = useCallback(async (input: LoginInput) => {
+    const response = await loginRequest(input)
+    setSession(response)
+  }, [])
+
+  const register = useCallback(async (input: RegisterInput) => {
+    const response = await registerRequest(input)
+    setSession(response)
+  }, [])
+
+  const logout = useCallback(() => setSession(null), [])
+
+  const updateProfile = useCallback(async (input: ProfileInput) => {
+    const user = await updateMe(input)
+    setSession((prev) => (prev ? { ...prev, user } : prev))
+  }, [])
+
+  const update = useCallback((patch: Partial<AuthUser>) => {
+    setSession((prev) => (prev ? { ...prev, user: { ...prev.user, ...patch } } : prev))
+  }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isAuthenticated: !!user, loading, signIn, signOut, update }),
-    [user, loading, signIn, signOut, update]
-  );
+    () => ({
+      user: session?.user ?? null,
+      isAuthenticated: session !== null,
+      login,
+      register,
+      logout,
+      updateProfile,
+      update,
+    }),
+    [session, login, register, logout, updateProfile, update],
+  )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
-  return ctx;
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used within <AuthProvider>')
+  return ctx
 }
