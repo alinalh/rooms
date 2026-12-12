@@ -27,7 +27,7 @@ export function AppLayout() {
         sx={{ pb: { xs: 11, md: 3 }, textAlign: 'center' }}
       >
         <Box component="span" sx={{ typography: 'caption', color: 'text.secondary' }}>
-          Room Booking · учебный проект · данные в браузере
+          Room Booking · учебный проект
         </Box>
       </Box>
     </Box>
