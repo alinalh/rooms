@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
 import { fetchAllRooms, type RoomDto } from "@/api/roomsApi";
 import { getErrorMessage } from "@/api/errors";
 import { BookingForm } from "@/components/BookingForm";
 import { BookingsList } from "@/components/BookingsList";
 
-interface Props {
-  // Аудитория, которую нужно выбрать в форме заранее 
-  initialRoomId?: string | undefined;
-}
-
-export function BookingsPage({ initialRoomId }: Props) {
+export function BookingsPage() {
+  const [searchParams] = useSearchParams();
+  const initialRoomId = searchParams.get("room") ?? undefined;
   const [rooms, setRooms] = useState<RoomDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);

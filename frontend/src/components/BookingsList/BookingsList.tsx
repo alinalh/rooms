@@ -8,6 +8,7 @@ import {
 } from "@/api/bookingsApi";
 import { getErrorMessage } from "@/api/errors";
 import { formatRange } from "@/utils/dateTime";
+import { useAuth } from "@/context/auth";
 
 interface Props {
   /** Меняется, когда снаружи создана новая бронь, и список нужно перезагрузить */
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function BookingsList({ reloadKey = 0 }: Props) {
+  const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [version, setVersion] = useState(0);
   const [data, setData] = useState<BookingsResponseDto | null>(null);
@@ -86,7 +88,11 @@ export function BookingsList({ reloadKey = 0 }: Props) {
                 <TableCell>{formatRange(b.startsAt, b.endsAt)}</TableCell>
                 <TableCell>{b.bookedBy}</TableCell>
                 <TableCell align="center">
-                  <Button size="small" color="error" onClick={() => setToCancel(b)}>Отменить</Button>
+                  {user?.id === b.userId && (
+                    <Button size="small" color="error" onClick={() => setToCancel(b)}>
+                      Отменить
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

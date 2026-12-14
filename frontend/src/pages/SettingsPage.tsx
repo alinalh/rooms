@@ -1,19 +1,25 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Box, Button, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useAuth } from "@/context/auth";
+import { getErrorMessage } from "@/api/errors";
 
 export function SettingsPage() {
-  const { user, update } = useAuth();
-  // null = поле ещё не трогали, показываем сохранённое имя
+  const { user, updateProfile } = useAuth();
   const [input, setInput] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const name = input ?? user?.name ?? "";
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    update({ name: name.trim() });
-    setInput(null);
-    setSaved(true);
+    setError(null);
+    try {
+      await updateProfile({ name: name.trim() });
+      setInput(null);
+      setSaved(true);
+    } catch (cause) {
+      setError(getErrorMessage(cause, "Не удалось сохранить имя"));
+    }
   }
 
   return (
@@ -25,6 +31,7 @@ export function SettingsPage() {
             Имя показывается в шапке и подставляется в форму бронирования.
           </Typography>
           {saved && <Alert severity="success">Сохранено</Alert>}
+          {error && <Alert severity="error">{error}</Alert>}
           <TextField
             label="Ваше имя"
             value={name}
