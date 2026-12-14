@@ -6,8 +6,11 @@ import swagger from '@fastify/swagger'
 import { STATUS_CODES } from 'node:http'
 import { Type as T } from '@sinclair/typebox'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
-import { ValidationProblem, ProblemDetails, User, Health, Room, RoomsPage } from './types.js'
+import { ValidationProblem, ProblemDetails, User, Health, RoomsPage } from './types.js'
 import prismaPlugin from './plugins/prisma.js'
+import authPlugin from './plugins/auth.js'
+import { authRoutes } from './routes/auth.js'
+import { bookingRoutes } from './routes/bookings.js'
 
 /**
  * Временное in-memory хранилище. На следующей лабе оно уедет в Postgres + Prisma,
@@ -79,22 +82,44 @@ export async function buildApp({ logger = true }: BuildAppOptions = {}) {
         { name: 'Users', description: 'Маршруты для управления пользователями' },
         { name: 'System', description: 'Служебные эндпоинты' },
         { name: 'Rooms', description: 'Аудитории' },
+        { name: 'Auth', description: 'Регистрация, вход и профиль' },
+        { name: 'Bookings', description: 'Брони аудиторий' },
       ],
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+          },
+        },
+      },
     },
   })
   await app.register(prismaPlugin)
+  await app.register(authPlugin)
 
   // Глобальные обработчики ошибок
 
   app.setErrorHandler<FastifyError | ValidationProblem>((err, req, reply) => {
-    const status = typeof err.statusCode === 'number' ? err.statusCode : 500
+    const prismaCode = (err as { code?: string }).code
+    const status =
+      prismaCode === 'P2002'
+        ? 409
+        : typeof err.statusCode === 'number'
+          ? err.statusCode
+          : 500
     const isValidation = err instanceof ValidationProblem
+    const detail =
+      prismaCode === 'P2002'
+        ? 'Запись с такими уникальными полями уже существует'
+        : err.message || 'Unexpected error'
 
     const problem = {
       type: 'about:blank',
       title: STATUS_CODES[status] ?? 'Error',
       status,
-      detail: err.message || 'Unexpected error',
+      detail,
       instance: req.url,
       ...(isValidation ? { errorsText: err.message } : {}),
     }
@@ -172,9 +197,12 @@ export async function buildApp({ logger = true }: BuildAppOptions = {}) {
         }),
         app.prisma.room.count(),
       ])
-      return { items, page, total }
+      return { items, page, pageSize: PAGE_SIZE, total }
     }
   )
+
+  await app.register(authRoutes)
+  await app.register(bookingRoutes)
 
   app.get(
   '/api/health',

@@ -26,6 +26,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: dev
+    ports: ["3000:3000"]
     volumes:
       # bind-mount исходников — tsx watch перезапускает сервер без пересборки образа
       - ./backend:/app

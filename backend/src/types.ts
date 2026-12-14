@@ -71,6 +71,86 @@ export type Room = Static<typeof Room>
 export const RoomsPage = T.Object({
   items: T.Array(Room),
   page: T.Integer({ minimum: 1 }),
+  pageSize: T.Integer({ minimum: 1 }),
   total: T.Integer({ minimum: 0 }),
 })
 export type RoomsPage = Static<typeof RoomsPage>
+
+// ---------------------------------------------------------------------------
+// Авторизация
+// ---------------------------------------------------------------------------
+
+const EMAIL_PATTERN = '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+
+/** Пользователь в ответах auth-эндпоинтов. passwordHash сюда не попадает. */
+export const AuthUser = T.Object({
+  id: T.String(),
+  name: T.String(),
+  email: T.String({ format: 'email' }),
+  avatarUrl: T.Optional(T.String()),
+})
+export type AuthUser = Static<typeof AuthUser>
+
+export const AuthResponse = T.Object({
+  token: T.String(),
+  user: AuthUser,
+})
+export type AuthResponse = Static<typeof AuthResponse>
+
+export const RegisterBody = T.Object({
+  name: T.String({ minLength: 2, maxLength: 100 }),
+  email: T.String({ pattern: EMAIL_PATTERN, maxLength: 320 }),
+  password: T.String({ minLength: 8, maxLength: 200 }),
+})
+export type RegisterBody = Static<typeof RegisterBody>
+
+export const LoginBody = T.Object({
+  email: T.String({ pattern: EMAIL_PATTERN, maxLength: 320 }),
+  password: T.String({ minLength: 1, maxLength: 200 }),
+})
+export type LoginBody = Static<typeof LoginBody>
+
+export const ProfileBody = T.Object({
+  name: T.Optional(T.String({ minLength: 2, maxLength: 100 })),
+  email: T.Optional(T.String({ pattern: EMAIL_PATTERN, maxLength: 320 })),
+  avatarUrl: T.Optional(T.String({ maxLength: 500 })),
+})
+export type ProfileBody = Static<typeof ProfileBody>
+
+// ---------------------------------------------------------------------------
+// Брони
+// ---------------------------------------------------------------------------
+
+export const Booking = T.Object({
+  id: T.String(),
+  roomId: T.String(),
+  roomCode: T.String(),
+  roomName: T.String(),
+  userId: T.String(),
+  bookedBy: T.String(),
+  startsAt: T.String(),
+  endsAt: T.String(),
+})
+export type Booking = Static<typeof Booking>
+
+export const BookingsPage = T.Object({
+  items: T.Array(Booking),
+  page: T.Integer({ minimum: 1 }),
+  pageSize: T.Integer({ minimum: 1 }),
+  total: T.Integer({ minimum: 0 }),
+})
+export type BookingsPage = Static<typeof BookingsPage>
+
+export const CreateBookingBody = T.Object({
+  roomId: T.String({ minLength: 1 }),
+  startsAt: T.String({ format: 'date-time' }),
+  endsAt: T.String({ format: 'date-time' }),
+})
+export type CreateBookingBody = Static<typeof CreateBookingBody>
+
+export const BookingsQuery = T.Object({
+  page: T.Integer({ minimum: 1, default: 1 }),
+  pageSize: T.Integer({ minimum: 1, maximum: 100, default: 20 }),
+  roomId: T.Optional(T.String()),
+})
+export type BookingsQuery = Static<typeof BookingsQuery>

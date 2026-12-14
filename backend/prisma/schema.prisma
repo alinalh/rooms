@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// Try Prisma Accelerate: https://pris.ly/d/accelerate
 
 generator client {
   provider = "prisma-client"
@@ -15,11 +15,15 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
 }
+
 enum RoomStatus {
   available
   booked
@@ -34,4 +38,20 @@ model Room {
   equipment String[]
   status    RoomStatus @default(available)
   createdAt DateTime   @default(now())
+  bookings  Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  roomId    String
+  userId    String
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime @default(now())
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, startsAt])
+  @@index([userId])
 }
