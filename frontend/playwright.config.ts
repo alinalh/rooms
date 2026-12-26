@@ -19,6 +19,6 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { VITE_API_URL: '/api' },
+    env: { VITE_API_URL: '/api', VITE_USE_MOCKS: 'true' },
   },
 })

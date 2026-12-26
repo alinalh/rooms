@@ -5,7 +5,8 @@ const API_BASE = import.meta.env.VITE_API_URL ?? '/api'
 
 export const http = axios.create({
   baseURL: API_BASE,
-  timeout: 15_000,
+  // Render free «засыпает»: первый запрос после простоя может идти 30–60 секунд
+  timeout: 90_000,
   headers: { 'Content-Type': 'application/json' },
 })
 

@@ -37,6 +37,12 @@ dev-значение по умолчанию). Для продакшена об�
 - `demo@rooms.local` / `demo1234`;
 - `ivan@rooms.local` / `ivan1234`.
 
+## Деплой на Render
+
+В корне репозитория лежит `render.yaml` (web-сервис + PostgreSQL). В Dockerfile для production
+при старте выполняются `prisma migrate deploy`, `dist/seed.js` и запуск сервера, поэтому
+миграции и демо-данные применяются автоматически. Подробности — в корневом README.
+
 ## Запуск без Docker
 
 Нужен PostgreSQL и переменные окружения `DATABASE_URL` и `JWT_SECRET`:

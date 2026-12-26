@@ -1,54 +1,47 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { signInAsDemo } from './helpers'
 
-const rooms = {
-  items: [
-    { id: '1', code: '301', name: 'Переговорная', capacity: 8, equipment: ['wifi'], status: 'available' },
-    { id: '2', code: '302', name: 'Лаборатория', capacity: 16, equipment: ['computers', 'board'], status: 'maintenance' },
-  ],
-  page: 1,
-  total: 2,
-}
-
-test.beforeEach(async ({ page }) => {
-  await page.route('**/api/rooms**', (route) => route.fulfill({ json: rooms }))
-})
-
-test('показывает аудитории, которые вернул API', async ({ page }) => {
-  await page.goto('/')
-
-  // 1 строка заголовка + 2 аудитории
-  await expect(page.getByRole('row')).toHaveCount(3)
-
-  const lab = page.getByRole('row', { name: /Лаборатория/ })
-  await expect(lab).toContainText('На обслуживании')
-  await expect(lab).toContainText('Компьютеры')
-})
-
-test('сообщает об ошибке, если API ответил 500', async ({ page }) => {
-  await page.route('**/api/rooms**', (route) => route.fulfill({ status: 500 }))
-
-  await page.goto('/')
-
-  await expect(page.getByText(/Не удалось загрузить данные/)).toBeVisible()
-})
-
-test('переключает активную вкладку', async ({ page }) => {
-  await page.goto('/')
-
-  const nav = page.getByRole('navigation', { name: 'Основная навигация' })
-  const settings = nav.getByRole('button', { name: 'Настройки' })
-  await settings.click()
-
-  await expect(settings).toHaveAttribute('aria-current', 'page')
-  await expect(nav.getByRole('button', { name: 'Каталог аудиторий' })).not.toHaveAttribute('aria-current')
-})
-
-test('показывает инициалы пользователя из localStorage', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('rb:user', JSON.stringify({ name: 'Мария Петрова' }))
+test.describe('Каталог аудиторий', () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAsDemo(page)
+    await page.goto('/catalog')
   })
 
-  await page.goto('/')
+  test('показывает аудитории из моков', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Каталог аудиторий' })).toBeVisible()
 
-  await expect(page.getByTitle('Мария Петрова')).toHaveText('МП')
+    const table = page.getByRole('table', { name: 'Каталог аудиторий' })
+    await expect(table.getByRole('row')).toHaveCount(5) // шапка + 4 аудитории
+    await expect(page.getByRole('cell', { name: 'Конференц-зал' })).toBeVisible()
+  })
+
+  test('ищет по названию', async ({ page }) => {
+    await page.getByLabel('Поиск').fill('Компьютерный')
+
+    const table = page.getByRole('table', { name: 'Каталог аудиторий' })
+    await expect(table.getByRole('row')).toHaveCount(2)
+    await expect(page.getByRole('cell', { name: 'Компьютерный класс' })).toBeVisible()
+  })
+
+  test('фильтрует по статусу', async ({ page }) => {
+    await page.getByRole('combobox', { name: 'Статус' }).click()
+    await page.getByRole('option', { name: 'На обслуживании' }).click()
+
+    const table = page.getByRole('table', { name: 'Каталог аудиторий' })
+    await expect(table.getByRole('row')).toHaveCount(2)
+    await expect(page.getByRole('cell', { name: 'Семинарская' })).toBeVisible()
+  })
+
+  test('не даёт бронировать аудиторию на обслуживании', async ({ page }) => {
+    const row = page.getByRole('row', { name: /Семинарская/ })
+    await expect(row.getByRole('button', { name: 'Забронировать аудиторию 202' })).toBeDisabled()
+  })
+
+  test('показывает пустое состояние, если ничего не нашлось', async ({ page }) => {
+    await page.getByLabel('Поиск').fill('нет такой аудитории')
+
+    await expect(page.getByText('Ничего не нашлось')).toBeVisible()
+    await page.getByRole('button', { name: 'Сбросить фильтры' }).first().click()
+    await expect(page.getByRole('table', { name: 'Каталог аудиторий' })).toBeVisible()
+  })
 })

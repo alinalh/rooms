@@ -31,6 +31,7 @@ test('NGINX отдаёт OpenAPI-спецификацию', async ({ request }) 
 test('фронтенд открывается через NGINX', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByText('Room Booking')).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toBeVisible()
+  // Без моков приложение показывает экран входа — это ожидаемо для стенда
+  await expect(page.getByText('Room Booking').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Вход в систему' })).toBeVisible()
 })

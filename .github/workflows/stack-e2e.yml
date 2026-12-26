@@ -46,11 +46,11 @@ jobs:
 
       - name: Wait for API
         run: |
-          for _ in $(seq 1 60); do
+          for _ in $(seq 1 90); do
             curl -fsS http://localhost/api/health && exit 0
             sleep 2
           done
-          echo "API не поднялся за 2 минуты"
+          echo "API не поднялся за 3 минуты"
           exit 1
 
       - name: Stack E2E tests

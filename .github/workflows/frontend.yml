@@ -49,6 +49,10 @@ jobs:
         run: npm test
 
       - name: Build
+        env:
+          # Можно переопределить в настройках репозитория: Settings → Variables → VITE_API_URL
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://rooms-api-alinalh.onrender.com/api' }}
+          VITE_USE_MOCKS: 'false'
         run: npm run build -- --base=/rooms/
 
       - name: Upload artifact for Pages
