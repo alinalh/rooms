@@ -44,6 +44,7 @@ export async function buildApp({ logger = true }: BuildAppOptions = {}) {
     origin: [
       'https://alinalh.github.io',     // прод-фронт на GH Pages
       /^http:\/\/localhost:\d+$/,],   // локальная разработка
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: false,
   })
 

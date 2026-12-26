@@ -177,6 +177,21 @@ describe('CORS', () => {
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined()
   })
+  it('разрешает preflight для отмены брони и обновления профиля', async () => {
+    const res = await app.inject({
+      method: 'OPTIONS',
+      url: '/api/bookings/abc',
+      headers: {
+        origin: 'https://alinalh.github.io',
+        'access-control-request-method': 'DELETE',
+        'access-control-request-headers': 'authorization',
+      },
+    })
+
+    expect(res.statusCode).toBe(204)
+    expect(res.headers['access-control-allow-methods']).toContain('DELETE')
+    expect(res.headers['access-control-allow-methods']).toContain('PATCH')
+  })
 })
 
 describe('Авторизация', () => {
