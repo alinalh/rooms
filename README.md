@@ -23,7 +23,6 @@
 - `ivan@rooms.local` / `ivan1234`
 
 Пользователи, аудитории и демо-брони создаются автоматически при старте бэкенда (seed).
-Первый запрос после простоя Render может идти до минуты — это особенность бесплатного плана.
 
 ## Что сделано во фронтенде
 
@@ -67,8 +66,7 @@ frontend/src/
 
 Данные страниц (каталог, списки броней, формы) живут в локальном состоянии компонентов.
 Каталог загружает аудитории через `fetchAllRooms`, а поиск, фильтры и сортировка считаются
-на клиенте через `useMemo`. Для учебного масштаба этого достаточно: глобальные данные — только
-сессия и тема, а серверные данные нужны на одной странице.
+на клиенте через `useMemo`.
 
 ### Маршрутизация
 
@@ -142,17 +140,6 @@ backend/
 - `/api/health` проверяет базу запросом `SELECT 1` и возвращает 503, если PostgreSQL
   недоступна.
 
-### Ручки
-
-- `POST /api/auth/register`, `POST /api/auth/login`;
-- `GET /api/auth/me`, `PATCH /api/auth/me`;
-- `GET /api/bookings`, `POST /api/bookings`, `DELETE /api/bookings/:id`;
-- `GET /api/rooms` — каталог с пагинацией;
-- `GET /api/users`, `GET /api/health`, `GET /openapi.json`.
-
-При создании брони сервер проверяет пересечение интервалов в транзакции и берёт автора из
-JWT; отменить можно только свою бронь. Мутации возвращают 401 без токена.
-
 ### Миграции и тесты
 
 Prisma-миграции применяются командой `prisma migrate deploy`; в production-Docker она
@@ -197,7 +184,7 @@ CORS для `DELETE`/`PATCH` и холодный старт бесплатног
 деплой — не одна кнопка, а цепочка, где нужно проверять каждый этап.
 
 Специально развиваться в CI/CD дальше не планирую — для себя эту тему закрыла, но
-полученный опыт точно пригодится в следующих проектах.
+полученный опыт может пригодиться.
 
 ## Пожелания по курсу
 
@@ -205,45 +192,3 @@ CORS для `DELETE`/`PATCH` и холодный старт бесплатног
 более сложные запросы. Ещё было бы полезно подробнее разобрать архитектуру фронтенда —
 структуру React-приложения, выбор state-management и обработку ошибок на уровне приложения.
 По остальным темам курса всё устроило, пожеланий нет.
-
-## Проверка
-
-- <https://rooms-klpo.onrender.com/api/health> → `{"ok":true}`;
-- <https://rooms-klpo.onrender.com/api/users> → список пользователей из PostgreSQL;
-- CORS для источника `https://alinalh.github.io` возвращает разрешённые методы
-  `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`;
-- на GitHub Pages работает вход `demo@rooms.local / demo1234`, загружается каталог и
-  создаётся/отменяется бронь;
-- последние коммиты в `main` проходят Backend CI, Frontend CI/CD и Stack E2E;
-- в репозитории нет `.env`, паролей и API-ключей.
-
-## Локальный запуск
-
-```powershell
-# фронтенд на моках
-cd frontend
-npm ci
-npm run dev
-
-# бэкенд + PostgreSQL через Docker
-# из корня репозитория
-docker compose -f compose.base.yaml -f compose.dev.yaml --env-file .env up -d --build db backend
-```
-
-Чтобы фронтенд ходил в локальный API вместо моков, создай `frontend/.env.local`:
-
-```dotenv
-VITE_USE_MOCKS=false
-```
-
-Vite проксирует `/api` на `http://localhost:3000`.
-
-## Структура репозитория
-
-```text
-frontend/          React SPA, unit/e2e-тесты
-backend/           Fastify API, Prisma, миграции, seed, тесты
-nginx/             конфигурация NGINX для Docker-стека
-.github/workflows/ CI/CD: backend, frontend, stack-e2e
-compose.*.yaml     Docker Compose для локального стека
-```
