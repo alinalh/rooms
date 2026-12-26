@@ -126,7 +126,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Ожидаемо: backend — 20 тестов, frontend — 10 unit-тестов и 10 UI e2e-сценариев
+Ожидаемо: backend — 21 тест, frontend — 10 unit-тестов и 12 UI e2e-сценариев
 (плюс 5 smoke-тестов Docker-стека).
 
 ## Структура
