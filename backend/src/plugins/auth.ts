@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import fp from 'fastify-plugin'
 import jwt from '@fastify/jwt'
+import { createHash } from 'node:crypto'
 import { HttpError } from '../lib/httpError.js'
 
 declare module '@fastify/jwt' {
@@ -18,9 +19,16 @@ declare module 'fastify' {
 
 export default fp(
   async (app) => {
-    const secret =
-      process.env.JWT_SECRET ??
-      (process.env.NODE_ENV === 'production' ? undefined : 'dev-only-secret-change-me')
+    // JWT_SECRET лучше задать в окружении. Если его нет (например, на уже созданном
+    // Render-сервисе), берём стабильный секрет, производный от DATABASE_URL: он не
+    // хранится в репозитории и переживает перезапуски контейнера.
+    const fallbackSecret = process.env.DATABASE_URL
+      ? createHash('sha256').update(`jwt:${process.env.DATABASE_URL}`).digest('hex')
+      : process.env.NODE_ENV === 'production'
+        ? undefined
+        : 'dev-only-secret-change-me'
+
+    const secret = process.env.JWT_SECRET ?? fallbackSecret
 
     if (!secret) {
       throw new Error('JWT_SECRET is required in production')

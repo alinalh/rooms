@@ -6,8 +6,8 @@
 ## Ссылки
 
 - Приложение: <https://alinalh.github.io/rooms/>
-- API: <https://rooms-api-alinalh.onrender.com>
-- OpenAPI: <https://rooms-api-alinalh.onrender.com/openapi.json>
+- API: <https://rooms-klpo.onrender.com>
+- OpenAPI: <https://rooms-klpo.onrender.com/openapi.json>
 - Репозиторий: <https://github.com/alinalh/rooms>
 
 > Render free «засыпает» после простоя: первый запрос может идти 30–60 секунд.
@@ -34,7 +34,7 @@
 
 - **Frontend:** React 19, TypeScript, Vite, MUI, React Router, axios, MSW (только для тестов/разработки).
 - **Backend:** Fastify 5, Prisma 6, PostgreSQL, JWT, scrypt.
-- **Инфраструктура:** Docker Compose, NGINX, GitHub Actions, Render Blueprint.
+- **Инфраструктура:** Docker Compose, NGINX, GitHub Actions, Render.
 
 ## Локальный запуск
 
@@ -73,36 +73,38 @@ Vite проксирует `/api` на `http://localhost:3000`. Чтобы вер
 
 ### Render (бэкенд + PostgreSQL)
 
-В корне лежит [render.yaml](render.yaml). В Render: **New → Blueprint → выбрать репозиторий →
-Apply**. Создаются:
+В Render уже создан сервис `rooms`:
 
-- PostgreSQL `rooms-db` (plan free);
-- web-сервис `rooms-api-alinalh` (Docker, plan free).
+- runtime **Docker**, Root Directory `backend`, ветка `main`;
+- URL: <https://rooms-klpo.onrender.com>;
+- PostgreSQL подключена через переменную `DATABASE_URL`.
 
-Переменные `DATABASE_URL` и `JWT_SECRET` подставляются автоматически. При старте контейнер
-выполняет `prisma migrate deploy`, seed демо-данных и запускает сервер. Health-check —
-`/api/health`.
+При старте контейнер выполняет `prisma migrate deploy`, seed демо-данных и запускает сервер,
+поэтому после деплоя миграции и демо-данные применяются автоматически. Health-check — `/api/health`.
 
-Если имя сервиса в Render будет другим, поправь:
+Рекомендуемые Environment Variables:
 
-- `frontend/.env.production` → `VITE_API_URL`;
-- fallback в `.github/workflows/frontend.yml`;
-- при желании — переменную репозитория `VITE_API_URL`
-  (Settings → Secrets and variables → Actions → Variables).
+- `DATABASE_URL` — строка подключения PostgreSQL (Internal Database URL);
+- `JWT_SECRET` — длинная случайная строка (если не задана, сервер использует стабильный
+  секрет, производный от `DATABASE_URL`);
+- `NODE_ENV=production`.
 
-**Важно:** бесплатный PostgreSQL на Render удаляется через 30 дней после создания. Для
-долгого хранения данных нужен платный план `starter`. Для сдачи проекта этого срока обычно
-хватает, но проверь дату создания базы.
+После push в `main` Render пересобирает сервис (если включён Auto-Deploy). Если авто-деплой
+выключен — Render → сервис `rooms` → **Manual Deploy**.
+
+**Важно:** бесплатный PostgreSQL на Render удаляется через 30 дней после создания. Если база
+уже удалена, создай новую PostgreSQL и обнови `DATABASE_URL` в Environment сервиса.
 
 ### GitHub Pages (фронтенд)
 
 1. Settings → Pages → Source: **GitHub Actions**.
 2. Push в `main`.
 3. Workflow `Frontend CI/CD` прогоняет lint, unit, e2e и собирает проект с
-   `--base=/rooms/` и `VITE_API_URL` Render.
+   `--base=/rooms/` и `VITE_API_URL=https://rooms-klpo.onrender.com/api`.
 4. Deploy выкладывает `dist` на `https://alinalh.github.io/rooms/`.
 
-Если Pages ещё не включены через Actions, деплой-джоб упадёт с ошибкой окружения.
+Если API переедет на другой адрес — задай переменную репозитория `VITE_API_URL`
+(Settings → Secrets and variables → Actions → Variables).
 
 ## Проверки
 
@@ -134,6 +136,5 @@ frontend/   React SPA (GitHub Pages)
 backend/    Fastify API, Prisma, миграции, seed, тесты
 nginx/      конфиг NGINX для Docker-стека
 .github/    CI: backend, frontend, stack-e2e
-render.yaml Render Blueprint: web + PostgreSQL
 compose.*   Docker Compose для локального стека
 ```
