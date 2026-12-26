@@ -46,8 +46,9 @@ Vite проксирует `/api` на `http://localhost:3000`. Удали `.env.
 
 ## Тесты
 
-Unit-тесты лежат рядом с кодом (`src/**/*.test.ts(x)`). Playwright — `e2e/ui`, smoke стека —
-`e2e/stack`. UI-e2e собирает приложение с `VITE_USE_MOCKS=true`, поэтому бэкенд для них не нужен.
+Unit-тесты лежат рядом с кодом (`src/**/*.test.ts(x)`): 10 тестов. Playwright — `e2e/ui`
+(12 UI-сценариев), smoke стека — `e2e/stack` (5 тестов). UI-e2e собирает приложение с
+`VITE_USE_MOCKS=true`, поэтому бэкенд для них не нужен.
 
 ## Деплой
 
