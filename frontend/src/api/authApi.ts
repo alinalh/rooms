@@ -17,12 +17,6 @@ export interface LoginInput {
   password: string
 }
 
-export interface RegisterInput {
-  name: string
-  email: string
-  password: string
-}
-
 export interface ProfileInput {
   name?: string
   email?: string
@@ -31,11 +25,6 @@ export interface ProfileInput {
 
 export async function login(input: LoginInput): Promise<AuthResponse> {
   const { data } = await http.post<AuthResponse>('/auth/login', input)
-  return data
-}
-
-export async function register(input: RegisterInput): Promise<AuthResponse> {
-  const { data } = await http.post<AuthResponse>('/auth/register', input)
   return data
 }
 

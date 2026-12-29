@@ -10,12 +10,10 @@ import {
 import {
   fetchMe,
   login as loginRequest,
-  register as registerRequest,
   updateMe,
   type AuthUser,
   type LoginInput,
   type ProfileInput,
-  type RegisterInput,
 } from '@/api/authApi'
 import {
   clearSession,
@@ -28,7 +26,6 @@ export interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
   login(input: LoginInput): Promise<void>
-  register(input: RegisterInput): Promise<void>
   logout(): void
   /** Обновляет профиль на сервере (моках) и в текущей сессии. */
   updateProfile(input: ProfileInput): Promise<void>
@@ -72,11 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(response)
   }, [])
 
-  const register = useCallback(async (input: RegisterInput) => {
-    const response = await registerRequest(input)
-    setSession(response)
-  }, [])
-
   const logout = useCallback(() => setSession(null), [])
 
   const updateProfile = useCallback(async (input: ProfileInput) => {
@@ -93,12 +85,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       isAuthenticated: session !== null,
       login,
-      register,
       logout,
       updateProfile,
       update,
     }),
-    [session, login, register, logout, updateProfile, update],
+    [session, login, logout, updateProfile, update],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

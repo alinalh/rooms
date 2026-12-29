@@ -7,7 +7,6 @@ import { CatalogPage } from '@/pages/CatalogPage'
 import { BookingsPage } from '@/pages/BookingsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
-import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // На GitHub Pages приложение живёт по адресу /rooms/, поэтому basename берём из base Vite
@@ -20,7 +19,6 @@ function App() {
         <Routes>
           <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>

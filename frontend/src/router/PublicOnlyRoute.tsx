@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/auth'
 import { redirectTarget } from './redirect'
 
-// Не даёт открыть вход и регистрацию, если пользователь уже вошёл
+// Не даёт открыть вход, если пользователь уже вошёл
 export function PublicOnlyRoute() {
   const { user } = useAuth()
   const location = useLocation()

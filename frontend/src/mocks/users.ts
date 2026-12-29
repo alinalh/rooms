@@ -25,7 +25,7 @@ function cloneInitial(): MockUser[] {
   return initialUsers.map((user) => ({ ...user }))
 }
 
-/** Моки живут в localStorage, чтобы регистрация и профиль пережили перезагрузку. */
+/** Моки живут в localStorage, чтобы профиль пережил перезагрузку. */
 function loadUsers(): MockUser[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -68,18 +68,6 @@ export function findUserById(id: string): MockUser | undefined {
 export function findUserByEmail(email: string): MockUser | undefined {
   const normalized = email.trim().toLowerCase()
   return users.find((user) => user.email.toLowerCase() === normalized)
-}
-
-export function createUser(input: { name: string; email: string; password: string }): MockUser {
-  const user: MockUser = {
-    id: `u-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-    name: input.name.trim(),
-    email: input.email.trim().toLowerCase(),
-    password: input.password,
-  }
-  users = [...users, user]
-  persist()
-  return user
 }
 
 export function updateUser(

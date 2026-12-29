@@ -1,6 +1,6 @@
 # Room Booking — итоговый проект
 
-Сервис бронирования аудиторий: регистрация и вход, каталог с поиском и фильтрами, бронирование
+Сервис бронирования аудиторий: вход по готовым аккаунтам, каталог с поиском и фильтрами, бронирование
 с проверкой пересечений по времени, отмена своих броней, профиль пользователя и светлая/тёмная
 темы.
 
@@ -23,6 +23,7 @@
 - `ivan@rooms.local` / `ivan1234`
 
 Пользователи, аудитории и демо-брони создаются автоматически при старте бэкенда (seed).
+Публичная регистрация отключена: вход возможен только по готовым аккаунтам.
 
 ## Что сделано во фронтенде
 
@@ -45,7 +46,7 @@ frontend/src/
   context/     AuthProvider — текущий пользователь и методы входа/выхода
   components/  Header, RoomsTable, RoomCard, RoomFilters, BookingForm,
                BookingsList, общие PageHeader/EmptyState/ErrorState/ConfirmDialog
-  pages/       CatalogPage, BookingsPage, SettingsPage, LoginPage, RegisterPage
+  pages/       CatalogPage, BookingsPage, SettingsPage, LoginPage
   router/      ProtectedRoute, PublicOnlyRoute
   layout/      AppLayout, фон и общая обвязка страниц
   theme/       MUI-тема и переключение светлой/тёмной темы
@@ -73,7 +74,7 @@ frontend/src/
 `BrowserRouter` использует basename из base Vite (`import.meta.env.BASE_URL`, на Pages
 приложение живёт по пути `/rooms/`). `ProtectedRoute` не пускает неавторизованных на `/catalog`, `/bookings`,
 `/settings` и запоминает, куда пользователь шёл, чтобы вернуть его туда после входа.
-`PublicOnlyRoute` не даёт уже вошедшему открыть `/login` и `/register`. Неизвестные адреса
+`PublicOnlyRoute` не даёт уже вошедшему открыть `/login`. Неизвестные адреса
 показывают страницу 404.
 
 ### Обработка ошибок и UX
@@ -110,7 +111,7 @@ backend/
   src/
     app.ts             сборка Fastify, плагины, общие обработчики ошибок, /api/users,
                        /api/rooms, /api/health, /openapi.json
-    routes/auth.ts     регистрация, вход, /me
+    routes/auth.ts     вход и /me
     routes/bookings.ts список, создание и отмена броней
     plugins/           Prisma и JWT-плагин с декоратором authenticate
     lib/               хеширование паролей, ошибки, seed демо-данных
@@ -143,10 +144,10 @@ backend/
 ### Миграции и тесты
 
 Prisma-миграции применяются командой `prisma migrate deploy`; в production-Docker она
-выполняется автоматически, затем запускается seed и сервер. В репозитории 21 тест API: они
+выполняется автоматически, затем запускается seed и сервер. В репозитории 20 тестов API: они
 проверяют авторизацию, профиль, создание/отмену броней, пересечение интервалов, запрет отмены
-чужой брони, обработку ошибок и CORS preflight. Тесты используют `app.inject` и замоканную
-Prisma, поэтому для них не нужна отдельная база.
+чужой брони, обработку ошибок, CORS preflight и отключение публичной регистрации. Тесты
+используют `app.inject` и замоканную Prisma, поэтому для них не нужна отдельная база.
 
 ## Как сейчас настроен CI/CD
 
@@ -154,7 +155,7 @@ Prisma, поэтому для них не нужна отдельная база
 
 | Workflow | Триггеры | Что делает |
 | --- | --- | --- |
-| **Backend CI** | push и PR в `main`, изменения в `backend/**` или самом workflow | Node 22, `npm ci`, lint, 21 тест Vitest. |
+| **Backend CI** | push и PR в `main`, изменения в `backend/**` или самом workflow | Node 22, `npm ci`, lint, 20 тестов Vitest. |
 | **Frontend CI/CD** | push в `main` с изменениями в `frontend/**` или workflow; PR в `frontend/**`; `workflow_dispatch` | `build`: lint, 10 unit-тестов, сборка с `--base=/rooms/`, `VITE_API_URL` Render и `VITE_USE_MOCKS=false`; `e2e`: Playwright Chromium (12 сценариев); `deploy`: только для не-PR и только после успешных `build` и `e2e` — выкладывает `frontend/dist` на GitHub Pages. |
 | **Stack E2E** | push в `main` при изменениях во `frontend/**`, `backend/**`, `nginx/**`, `compose.*.yaml` или workflow; любой PR в `main`; `workflow_dispatch` | Поднимает Docker Compose-стек (PostgreSQL + backend + frontend + NGINX), ждёт `/api/health`, запускает 5 smoke-тестов Playwright, при ошибке выгружает логи, сохраняет отчёт. |
 

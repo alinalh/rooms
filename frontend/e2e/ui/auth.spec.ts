@@ -24,20 +24,12 @@ test.describe('Авторизация', () => {
     await expect(page).toHaveURL(/\/login$/)
   })
 
-  test('регистрирует нового пользователя', async ({ page }) => {
-    const email = `student-${Date.now()}@rooms.local`
+  test('регистрация отключена', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.getByRole('link', { name: 'Зарегистрироваться' })).toHaveCount(0)
 
     await page.goto('/register')
-    await page.getByLabel('Имя и фамилия').fill('Новый Студент')
-    await page.getByLabel('Email').fill(email)
-    await page.getByLabel('Пароль', { exact: true }).fill('password123')
-    await page.getByLabel('Повторите пароль').fill('password123')
-    await page.getByRole('button', { name: 'Зарегистрироваться' }).click()
-
-    await expect(page).toHaveURL(/\/catalog$/)
-    await page.getByLabel('Меню пользователя').click()
-    await expect(page.getByText('Новый Студент')).toBeVisible()
-    await expect(page.getByText(email)).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible()
   })
 
   test('возвращает на защищённую страницу после входа', async ({ page }) => {

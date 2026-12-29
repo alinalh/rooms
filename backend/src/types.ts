@@ -97,13 +97,6 @@ export const AuthResponse = T.Object({
 })
 export type AuthResponse = Static<typeof AuthResponse>
 
-export const RegisterBody = T.Object({
-  name: T.String({ minLength: 2, maxLength: 100 }),
-  email: T.String({ pattern: EMAIL_PATTERN, maxLength: 320 }),
-  password: T.String({ minLength: 8, maxLength: 200 }),
-})
-export type RegisterBody = Static<typeof RegisterBody>
-
 export const LoginBody = T.Object({
   email: T.String({ pattern: EMAIL_PATTERN, maxLength: 320 }),
   password: T.String({ minLength: 1, maxLength: 200 }),

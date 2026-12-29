@@ -6,10 +6,9 @@ import {
   LoginBody,
   ProblemDetails,
   ProfileBody,
-  RegisterBody,
   type AuthUser as AuthUserDto,
 } from '../types.js'
-import { hashPassword, verifyPassword } from '../lib/password.js'
+import { verifyPassword } from '../lib/password.js'
 import { HttpError } from '../lib/httpError.js'
 
 interface UserRow {
@@ -35,47 +34,6 @@ const problemResponse = {
 
 export async function authRoutes(app: FastifyInstance) {
   const server = app.withTypeProvider<TypeBoxTypeProvider>()
-
-  server.post(
-    '/api/auth/register',
-    {
-      schema: {
-        tags: ['Auth'],
-        summary: 'Регистрация пользователя',
-        body: RegisterBody,
-        response: {
-          201: {
-            description: 'Пользователь создан',
-            content: { 'application/json': { schema: AuthResponse } },
-          },
-          400: problemResponse,
-          409: problemResponse,
-          429: problemResponse,
-        },
-      },
-    },
-    async (request, reply) => {
-      const name = request.body.name.trim()
-      const email = request.body.email.trim().toLowerCase()
-
-      if (name.length < 2) {
-        throw new HttpError(400, 'Имя должно быть не короче 2 символов')
-      }
-
-      const existing = await server.prisma.user.findUnique({ where: { email } })
-      if (existing) {
-        throw new HttpError(409, 'Пользователь с таким email уже зарегистрирован')
-      }
-
-      const passwordHash = await hashPassword(request.body.password)
-      const user = await server.prisma.user.create({
-        data: { name, email, passwordHash },
-      })
-
-      const token = server.jwt.sign({ sub: user.id })
-      return reply.code(201).send({ token, user: toAuthUser(user) })
-    },
-  )
 
   server.post(
     '/api/auth/login',

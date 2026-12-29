@@ -1,6 +1,5 @@
 import { http as msw, HttpResponse } from 'msw'
 import {
-  createUser,
   findUserByEmail,
   toAuthUser,
   updateUser,
@@ -8,12 +7,6 @@ import {
 import { userFromRequest } from './authGuard'
 import { createToken } from './token'
 import { problem } from './problem'
-
-interface RegisterBody {
-  name?: unknown
-  email?: unknown
-  password?: unknown
-}
 
 interface LoginBody {
   email?: unknown
@@ -37,26 +30,6 @@ async function readBody<T>(request: Request): Promise<Partial<T> | null> {
 }
 
 export const authHandlers = [
-  msw.post('/api/auth/register', async ({ request }) => {
-    const body = await readBody<RegisterBody>(request)
-    const name = typeof body?.name === 'string' ? body.name.trim() : ''
-    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
-    const password = typeof body?.password === 'string' ? body.password : ''
-
-    if (name.length < 2) return problem(400, 'Bad Request', 'Имя должно быть не короче 2 символов')
-    if (!EMAIL_RE.test(email)) return problem(400, 'Bad Request', 'Укажите корректный email')
-    if (password.length < 8) return problem(400, 'Bad Request', 'Пароль должен быть не короче 8 символов')
-    if (findUserByEmail(email)) {
-      return problem(409, 'Conflict', 'Пользователь с таким email уже зарегистрирован')
-    }
-
-    const user = createUser({ name, email, password })
-    return HttpResponse.json(
-      { token: createToken(user.id), user: toAuthUser(user) },
-      { status: 201 },
-    )
-  }),
-
   msw.post('/api/auth/login', async ({ request }) => {
     const body = await readBody<LoginBody>(request)
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''

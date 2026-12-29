@@ -202,43 +202,15 @@ describe('Авторизация', () => {
     avatarUrl: null,
   }
 
-  it('регистрирует пользователя и не отдаёт хеш пароля', async () => {
-    prisma.user.findUnique.mockResolvedValue(null)
-    prisma.user.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: 'u-1',
-      ...data,
-      avatarUrl: null,
-    }))
-
+  it('не даёт зарегистрироваться: маршрут регистрации удалён', async () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/register',
-      payload: { name: 'Мария Петрова', email: 'Demo@Rooms.local', password: 'password123' },
+      payload: { name: 'Новый человек', email: 'new@rooms.local', password: 'password123' },
     })
 
-    expect(res.statusCode).toBe(201)
-    const body = res.json()
-    expect(body.token).toBeTruthy()
-    expect(body.user).toMatchObject({ id: 'u-1', email: 'demo@rooms.local', name: 'Мария Петрова' })
-    expect(body.user).not.toHaveProperty('passwordHash')
-
-    const saved = prisma.user.create.mock.calls[0][0].data
-    expect(saved.email).toBe('demo@rooms.local')
-    expect(saved.passwordHash).toMatch(/^scrypt\$/)
-    expect(saved.passwordHash).not.toContain('password123')
-  })
-
-  it('не даёт зарегистрировать занятый email', async () => {
-    prisma.user.findUnique.mockResolvedValue(demoUser)
-
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/auth/register',
-      payload: { name: 'Другой человек', email: 'demo@rooms.local', password: 'password123' },
-    })
-
-    expect(res.statusCode).toBe(409)
-    expect(res.json()).toMatchObject({ status: 409 })
+    expect(res.statusCode).toBe(404)
+    expect(res.headers['content-type']).toContain('application/problem+json')
   })
 
   it('входит по верному паролю и не пускает с неверным', async () => {

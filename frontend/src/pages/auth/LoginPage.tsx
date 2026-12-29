@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Box,
@@ -7,7 +7,6 @@ import {
   CircularProgress,
   IconButton,
   InputAdornment,
-  Link,
   Paper,
   Stack,
   TextField,
@@ -158,13 +157,6 @@ export function LoginPage() {
               </Button>
             </Stack>
           </Box>
-
-          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-            Нет аккаунта?{' '}
-            <Link component={RouterLink} to="/register" underline="hover" sx={{ fontWeight: 600 }}>
-              Зарегистрироваться
-            </Link>
-          </Typography>
         </Stack>
       </Paper>
     </AuthLayout>
